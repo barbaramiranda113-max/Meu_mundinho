@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><title>Mundinho da Ba</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;text-align:center;padding:24px;background:#ffc4e4;color:#43104f;font:18px system-ui}label{background:#ff2e97;color:#fff;padding:14px 22px;border-radius:14px;font-weight:700}input{position:absolute;opacity:0;width:1px;height:1px}</style></head><body>
+<h1>Mundinho da Ba 🌸</h1><p>Escolha o arquivo do seu plano. Ele fica guardado só neste aparelho.</p><label>Abrir meu arquivo<input type="file" id="f" accept=".html,text/html"></label>
+<script>
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('mundinho',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const tx=async(m,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('k',m),q=fn(t.objectStore('k'));t.oncomplete=()=>ok(q.result);t.onerror=no})};
+const show=h=>{document.open();document.write(h);document.close()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if(location.hash!=='#trocar')tx('readonly',s=>s.get('plano')).then(h=>{if(h)show(h)});
+document.getElementById('f').onchange=async e=>{const h=await e.target.files[0].text();await tx('readwrite',s=>s.put(h,'plano'));navigator.storage&&navigator.storage.persist&&navigator.storage.persist();history.replaceState(null,'',location.pathname);show(h)};
+</script></body></html>
